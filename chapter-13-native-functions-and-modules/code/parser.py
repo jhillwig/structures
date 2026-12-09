@@ -459,6 +459,9 @@ def parse_statement(tokens):
         return {"tag": "break"}, tokens[1:]
     if tokens[0]["tag"] == "continue":
         return {"tag": "continue"}, tokens[1:]
+    # ===== Final Addition: C-style for loop   
+    if tokens[0]["tag"] == "for":
+        return parse_for_statement(tokens) 
     # ===== CHAPTER 11 =====
     # "function" alone is ambiguous: an identifier right after it means the
     # named-definition sugar, statement-only syntax with no expression-level
@@ -533,6 +536,30 @@ def parse_while_statement(tokens):
     tokens = require(tokens, ")", "Expected ')' after while condition")
     body, tokens = parse_block(tokens)
     return {"tag": "while", "condition": condition, "body": body}, tokens
+
+def parse_for_statement(tokens):
+    # ===== Project Addition: C-style for loop =====
+    # for (initializer; condition; update) bock
+
+    # for_statement ::= "for" "(" expression ";" expression ";" expression ")" block
+    tokens = require(tokens, "for", "Expected 'for'")
+    tokens = require(tokens, "(", "Expected '(' after 'for'")
+    initializer, tokens = parse_expression(tokens)
+    tokens = require(tokens, ";", "Expected ';' after initializer")
+    condition, tokens = parse_expression(tokens)
+    tokens = require(tokens, ";", "Expected ';' after condition")
+    update, tokens = parse_expression(tokens)
+    tokens = require(tokens, ")", "Expected ')' after update")
+    body, tokens = parse_block(tokens)
+
+    return {
+        "tag": "for",
+        "initializer": initializer,
+        "condition": condition,
+        "update": update,
+        "body": body
+    }, tokens
+    
 
 
 def parse_function_tail(tokens):
@@ -678,6 +705,7 @@ def expect_syntax_error(source, text):
     else:
         raise Exception(f"Expected SyntaxError for {source!r}")
 
+# ========================== Tests ==========================
 
 def test_parse_factor():
     print("test parse_factor()")
@@ -1320,6 +1348,29 @@ def test_parse_program():
 
     # Adjacent statements still require a semicolon.
     expect_syntax_error('x="hello" print(x)', "Unexpected token")
+
+
+# ===== Final Addition: C-style for loop =====
+def test_parse_for_statement():
+    print("test for statement")
+    ast = parse(tokenize("for (i = 0; i < 10; i = i + 1) { print(i) }"))
+    assert ast == {
+        "tag": "for",
+        "initializer": {
+            "tag": "assign",
+            "target": {"tag": "identifier", "value": "x"},
+            "expression": {"tag": "number", "value": 1}
+        },
+        "condition": {
+            "tag": "identifier"
+        },
+        "update": {
+
+        },
+        "body": {
+
+        }
+    }
 
 
 if __name__ == "__main__":
