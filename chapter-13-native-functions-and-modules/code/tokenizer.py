@@ -58,6 +58,7 @@ patterns = [
 
     # ===== CHAPTER 8: loop keywords =====
     (r"while\b", "while"),
+    (r"for\b", "for"),              # ===== Addition for final project =====
     (r"break\b", "break"),
     (r"continue\b", "continue"),
 
@@ -451,6 +452,14 @@ def test_unterminated_string():
         raise Exception("Expected SyntaxError")
 
 
+# ===== For loop test for final project addition =====
+def test_for_keyword():
+    tokens = tokenize("for (i = 0; i < 10; i = i + 1) { print(i) }")
+    tags = [token["tag"] for token in tokens]
+    assert tags[0] == "for"
+    assert tags[-1] is None
+
+
 if __name__ == "__main__":
     test_digits()
     test_floats()
@@ -471,4 +480,5 @@ if __name__ == "__main__":
     test_whitespace()
     test_error()
     test_unterminated_string()
+    test_for_keyword()
     print("done.")
