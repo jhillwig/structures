@@ -537,8 +537,9 @@ def parse_while_statement(tokens):
     body, tokens = parse_block(tokens)
     return {"tag": "while", "condition": condition, "body": body}, tokens
 
+
+# ===== Project Addition: C-style for loop =====
 def parse_for_statement(tokens):
-    # ===== Project Addition: C-style for loop =====
     # for (initializer; condition; update) bock
 
     # for_statement ::= "for" "(" expression ";" expression ";" expression ")" block
@@ -1362,16 +1363,62 @@ def test_parse_for_statement():
             "expression": {"tag": "number", "value": 1}
         },
         "condition": {
-            "tag": "identifier"
+            "tag": "<",
+            "target": {"tag": "identifier", "value": "i"},
+            "expression": {"tag": "number", "value": 0}
         },
         "update": {
-
+            "tag": "assign",
+            "target": {"tag": "identifier", "value": "i"},
+            "expression": {
+                "tag": "+",
+                "left": {"tag": "identifier", "value": "i"},
+                "right": {"tag": "number", "value": 1},
+            }
         },
         "body": {
-
+            "tag": "statement_list",
+            "statements": [{
+                "tag": "print",
+                "expression": {"tag": "identifier", "value": "i"}
+            }]
         }
     }
+    assert rest[0]["tag"] is None
 
+    # Empty loop body should be legal
+    ast, rest = parse_for_statement(
+        tokenize("for (i=0; i<10; i=i+1) { }")
+    )
+    assert ast["body"] == {
+        "tag": "statement_list",
+        "statements": []
+    }
+    assert rest[0]["tag"] is None
+
+    # All three expressions are required
+    expect_syntax_error(
+        "for (; i<10; i=i+1) { print(i) }",
+        "Expected an expression"
+    )
+    expect_syntax_error(
+        "for (i=0; ; i=i+1) { print(i) }",
+        "Expected an expression"
+    )
+    expect_syntax_error(
+        "for (i=0; i<10; ) { print(i) }",
+        "Expected an expression"
+    )
+
+    # A loop body must be blocked and for loop conditions must be in parentheses
+    expect_syntax_error(
+        "for (i=0; i<10; i=i+1)  print(i)",
+        "Expected '{' and '}' around body"
+    )
+    expect_syntax_error(
+        "for i=0; i<10; i=i+1 { print(i) }",
+        "Expected '(' and ')' around for loop expressions "
+    )
 
 if __name__ == "__main__":
     test_parse_factor()
@@ -1398,4 +1445,5 @@ if __name__ == "__main__":
     test_parse_break_and_continue()
     test_parse_statement_list()
     test_parse_program()
+    test_parse_if_statement()
     print("done.")
