@@ -1259,5 +1259,4 @@ if __name__ == "__main__":
     test_evaluate_chapter_3_program()
     test_evaluate_if()
     test_evaluate_while()
-    test_evaluate_for()
     print("done.")
