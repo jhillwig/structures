@@ -964,7 +964,7 @@ def evaluate(ast, environment):
             # Normal completion and "continue" both return to the condition.
 
     # ===== Final Addition: C-style for loop =====
-    if ast["tag"] == "if":
+    if ast["tag"] == "for":
         # 1. Execute initializer once
         value, status = evaluate(ast["initializer"], environment)
         if status is not None:
@@ -974,7 +974,7 @@ def evaluate(ast, environment):
         while True:
             # 2. Checking loop condition
             condition, status = evaluate(ast["condition"], environment)
-            if status is None:
+            if status is not None:
                 return condition, status
             if type(condition) is not bool:
                 raise TypeError("for condition must be a boolean expression")
@@ -1193,8 +1193,8 @@ def test_evaluate_for():
     # Basic for loop should run the initializer, condition, body, and update in the correct order
     result, environment = evaluate_source('i=0; total=0; for (i=0; i<10; i=i+1) { total=total+i }')
     assert result == (None, None)
-    assert environment["i"] == 5
-    assert environment["total"] == 10
+    assert environment["i"] == 10
+    assert environment["total"] == 45
 
     # A false initial contition means body never runs
     result, environment = evaluate_source('i=0; for (i=0; false; i=i+1) { i=99 }')
@@ -1214,7 +1214,7 @@ def test_evaluate_for():
         'if (steps == 3) { if(true) { continue } } '
         '}'
     )
-    assert result(None, None)
+    assert result == (None, None)
     assert environment["steps"] == 5
     assert environment["i"] == 5
 
@@ -1234,7 +1234,7 @@ def test_evaluate_for():
     assert environment["total"] == 6
 
     # return must leave the loop without executing the update
-    result, enviornment = evaluate_source(
+    result, environment = evaluate_source(
         'function first() { '
         'for (i=0; i<5; i=missing) { return i }; '
         'return -1 '
