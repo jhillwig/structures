@@ -963,6 +963,44 @@ def evaluate(ast, environment):
                 return value, status
             # Normal completion and "continue" both return to the condition.
 
+    # ===== Final Addition: C-style for loop =====
+    if ast["tag"] == "if":
+        # 1. Execute initializer once
+        value, status = evaluate(ast["initializer"], environment)
+        if status is not None:
+            return value, status
+
+        # Going through loop
+        while True:
+            # 2. Checking loop condition
+            condition, status = evaluate(ast["condition"], environment)
+            if status is None:
+                return condition, status
+            if type(condition) is not bool:
+                raise TypeError("for condition must be a boolean expression")
+
+             # 3. Stop if condition is false
+            if not condition:
+                return None, None
+
+            # 4. Execute loop body
+            value, status = evaluate(ast["body"], environment)
+
+            # 5. Break stops the loop immediately
+            if status == "break":
+                return None, None
+
+            # 6. Return, exit, and other escape statuses
+            if status is not None and status != "continue":
+                return value, status
+
+            # 7. Update always executes after normal completion or continue
+            value, status = evaluate(ast["update"], environment)
+            if status is not None:
+                return value, status
+
+
+
     if ast["tag"] == "program":
         globals_ = io_environment(environment)
         globals_.setdefault("__input", "")
