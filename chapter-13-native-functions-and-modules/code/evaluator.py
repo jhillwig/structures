@@ -1186,6 +1186,70 @@ def test_evaluate_while():
     assert result == (7, "exit")
 
 
+# ===== Final Addition: C-style for loop =====
+def test_evaluate_for():
+    print("test evaluate for")
+
+    # Basic for loop should run the initializer, condition, body, and update in the correct order
+    result, environment = evaluate_source('i=0; total=0; for (i=0; i<10; i=i+1) { total=total+i }')
+    assert result == (None, None)
+    assert environment["i"] == 5
+    assert environment["total"] == 10
+
+    # A false initial contition means body never runs
+    result, environment = evaluate_source('i=0; for (i=0; false; i=i+1) { i=99 }')
+    assert result == (None, None)
+    assert environment["i"] == 0
+
+    # break stops the loop and completes normally
+    result, environment = evaluate_source('i=0; for (i=0; i<10; i=i+1) { if (i==3) { break } }')
+    assert result == (None, None)
+    assert environment["i"] == 3
+
+    # conitinue must still execute the update
+    result, environment = evaluate_source(
+        'steps=0; i=0; '
+        'for (i=0; steps<5; i=i+1) { '
+        'steps=steps+1; '
+        'if (steps == 3) { if(true) { continue } } '
+        '}'
+    )
+    assert result(None, None)
+    assert environment["steps"] == 5
+    assert environment["i"] == 5
+
+    # break in an inner loop shouldnt stop the outer loop
+    result, environment = evaluate_source(
+        'total=0; '
+        'for (i=0; i<3; i=i+1) { '
+        'for (j=0; j<5; j=j+1) { '
+        'if (j==2) { break }; '
+        'total=total+1 '
+        '} '
+        '}'
+    )
+    assert result == (None, None)
+    assert environment["i"] == 3
+    assert environment["j"] == 2
+    assert environment["total"] == 6
+
+    # return must leave the loop without executing the update
+    result, enviornment = evaluate_source(
+        'function first() { '
+        'for (i=0; i<5; i=missing) { return i }; '
+        'return -1 '
+        '}; '
+        'answer=first()'
+    )
+    assert result == (None, None)
+    assert environment["answer"] == 0
+
+    # exit must propagate out of the loop without executing the update
+    result, environment = evaluate_source('for (i=0; i<5; i=missing) { exit(7) }')
+    assert result == (7, "exit")
+    
+
+
 if __name__ == "__main__":
     test_evaluate_numbers()
     test_evaluate_strings()
@@ -1195,4 +1259,5 @@ if __name__ == "__main__":
     test_evaluate_chapter_3_program()
     test_evaluate_if()
     test_evaluate_while()
+    test_evaluate_for()
     print("done.")
