@@ -545,10 +545,21 @@ def parse_for_statement(tokens):
     # for_statement ::= "for" "(" expression ";" expression ";" expression ")" block
     tokens = require(tokens, "for", "Expected 'for'")
     tokens = require(tokens, "(", "Expected '(' after 'for'")
+    # Checking for missing initializer
+    if not tokens or tokens[0]["tag"] == ";":
+        raise SyntaxError("Missing initializer in for loop")
     initializer, tokens = parse_expression(tokens)
     tokens = require(tokens, ";", "Expected ';' after initializer")
+
+    # Checking for missing condition
+    if not tokens or tokens[0]["tag"] == ";":
+            raise SyntaxError("Missing condition in for loop")
     condition, tokens = parse_expression(tokens)
     tokens = require(tokens, ";", "Expected ';' after condition")
+
+    # Checking for missing update
+    if not tokens or tokens[0]["tag"] == ";":
+            raise SyntaxError("Missing update in for loop")
     update, tokens = parse_expression(tokens)
     tokens = require(tokens, ")", "Expected ')' after update")
     body, tokens = parse_block(tokens)
