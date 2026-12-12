@@ -15,7 +15,11 @@ if __name__ == "__main__":
         with open(program, "r", encoding="utf-8") as source_file:
             program = source_file.read().strip()
 
-    (value, status), _ = evaluate_source(program, source_path=source_path)
+    try:
+        (value, status), _ = evaluate_source(program, source_path=source_path)
+    except SyntaxError as error:
+        print(f"Syntax Error: {error}")
+        sys.exit(1)
     if status == "exit":
         # Keep process termination outside the recursive evaluator.
         sys.exit(value)
