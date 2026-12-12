@@ -36,7 +36,7 @@ class ForLoopTests(unittest.TestCase):
         self.assertEqual(env['i'], 0)
 
     def test_condition_requires_boolean(self):
-        while self.assertRaises(TypeError):
+        with self.assertRaises(TypeError):
             self.run_source(
                 'for (i=0; 1; i=i+1) { i=i+1 }'
             )
