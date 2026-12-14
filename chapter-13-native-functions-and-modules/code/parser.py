@@ -562,6 +562,10 @@ def parse_for_statement(tokens):
             raise SyntaxError("Missing update in for loop")
     update, tokens = parse_expression(tokens)
     tokens = require(tokens, ")", "Expected ')' after update")
+
+    # Checking if the body is blocked
+    if not tokens or tokens[0]["tag"] == "{":
+        raise SyntaxError("Expected '{' before")
     
     body, tokens = parse_block(tokens)
 
